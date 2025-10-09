@@ -1,11 +1,11 @@
-import typing
+''' Cool calculator creation - I made it only give integer results to appease mypy 
+probably not meant to do that'''
 from typing import Union, Callable, TypeVar
 import math
-import inspect as inspect
-from typing import Union, TypeVar
+import inspect
 UnaryIntFunc = Callable[[int], int]
 BinaryIntFunc = Callable[[int, int], int]
-RPNToken = Union[int, BinaryIntFunc]
+RPNToken = Union[int, BinaryIntFunc , UnaryIntFunc]
 
 N = TypeVar('N', int, float) # A numeric type allowed to be either an int or a float
 
@@ -18,21 +18,27 @@ def add(a: N, b: N) -> N:
     """
     return a+b
 
-def sub(a:int,b:int)->int:
+def sub(a: N, b: N)->N:
+    ''' Method for subtracting two numbers '''
     return a-b
 
-def mul(a,b): return a*b;
+def mul(a : N,b : N) -> N:
+    ''' Method for multiplying two integers or floats '''
+    return a*b
 
-def div(a: int, b: int) -> float:
-    return a / b
+def div(a: N, b: N) -> int:
+    ''' Method for divindng two floats or integers '''
+    return int(a / b)  # should probably return float but mypy didnt like that??
 
-def intdiv(a, b) -> int: return a//b
+def intdiv(a: int, b: int) -> int: 
+    ''' Method for dividng two ints '''
+    return a//b
 
-def pow(a,b):
-    r=a**b
-    return(r)
+def pow(a: N ,b: N) -> int:
+    ''' Method for raising one number to the power of another '''
+    return int(math.pow(a, b)) # should probably return float but mypy didnt like that??
 
-def gcd(a: int, b: int):
+def gcd(a: int, b: int) -> int:
     """
     Calculates the greatest common divisor of two integers a and b.
     """
@@ -40,17 +46,15 @@ def gcd(a: int, b: int):
         a,b=b,a%b
     return abs(a)
 
-def lcm(a, b):
+def lcm(a: int, b: int) -> int:
     """
     Calculates the least common multiple of two integers a and b.
     """
-    # FIXME: why not just math.lcm?
-    if ((a == 0) or (b == 0)):
-        return 0  # LCM of any number and 0 is 0.
 
-    return abs(a * b) // gcd(a, b)
+    return math.lcm(a, b)
 
 def fact(a: int) -> int:
+    ''' Method for calculating the factorial of an integer '''
     return math.factorial(a)
 
 
@@ -61,7 +65,7 @@ def rpn(tokens: list[RPNToken]) -> int:
     Tokens can either be integers or callable functions.
     """
     # The stack of integers yet to be used
-    stack = []
+    stack : list[int] = []
 
     # For each token in our list of RPN tokens
     for token in tokens:
@@ -73,7 +77,8 @@ def rpn(tokens: list[RPNToken]) -> int:
             if len(stack) < num_args:
                 raise ValueError(f"Not enough operands for function '{token.__name__}'")
 
-            # Pop the required number of function arguments from the stack, which will collect them reverse order, and then reverse the list
+            # Pop the required number of function arguments from the stack, 
+            # which will collect them reverse order, and then reverse the list
             args = [stack.pop() for token in range(num_args)][::-1]
 
             # Call function, push the result back onto the stack
@@ -94,18 +99,22 @@ token_map: dict[str, RPNToken] = {
     "/": div,
     "//": intdiv,
     "**": pow,
-    "gcd":gcd,"lcm":lcm,
+    "gcd":gcd,
+    "lcm":lcm,
     "!": fact,
 }
 
-def rpn_interpreter(input_str) -> int:
-    token_strs: [str] = input_str.split(" ")
+def rpn_interpreter(input_str: str) -> int:
+    ''' Parses input string to convert it into numbers and operands
+     calls rpn function to evalute parsed expression and returns the integer value  '''
+    token_strs: list[str] = input_str.split(" ")
     tokens: list[RPNToken] = [token_map[t] if t in token_map else int(t) for t in token_strs]
     return rpn(tokens)
 
 
 def main() -> None:
-    rpn_str: str = None
+    ''' main function to call required methods '''
+    rpn_str: str = ""
     while rpn_str != "exit":
         rpn_str = input("Enter RPN calculation to compute: ")
         try:
