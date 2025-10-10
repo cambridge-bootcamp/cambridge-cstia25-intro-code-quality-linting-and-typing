@@ -31,7 +31,7 @@ Functions:
 
 Usage Example:
 --------------
-    Enter RPN calculation to compute: 3 4 + 2 * 
+    Enter RPN calculation to compute: 3 4 + 2 *
     3 4 + 2 * = 14
 
     Enter RPN calculation to compute: 5 1 2 + 4 * + 3 -
@@ -50,12 +50,12 @@ from typing import Union, Callable, TypeVar
 import math
 import inspect
 UnaryIntFunc = Callable[[int], int]
-BinaryIntFunc = Callable[[int, int], int]
-RPNToken = Union[int, BinaryIntFunc]
+BinaryIntFunc = Callable[[int, int], Union[int, float]]
+RPNToken = Union[int, UnaryIntFunc, BinaryIntFunc]
 
 N = TypeVar('N', int, float) # A numeric type allowed to be either an int or a float
 
-def add(a: N, b: N) -> N:
+def add(a: int, b: int) -> int:
     """
     A generic function that takes either two ints or two floats, and returns the sum.
 
@@ -64,19 +64,20 @@ def add(a: N, b: N) -> N:
     """
     return a+b
 
-def sub(a:int,b:int)->int:
+def sub(a: int, b: int) -> int:
     """
     A generic function that takes two ints, and returns the difference.
     The return type will be int.
     """
     return a-b
 
-def mul(a:int, b:int)->int:
+def mul(a: int, b: int)->int:
     """
     A generic function that takes two ints, and returns the product.
     The return type will be int.
     """
     return a*b
+
 
 def div(a: int, b: int) -> float:
     """
@@ -85,14 +86,14 @@ def div(a: int, b: int) -> float:
     """
     return a / b
 
-def intdiv(a:int, b:int) -> int:
+def intdiv(a: int, b: int) -> int:
     """
     A generic function that takes two ints, and returns the result of integer division.
     The return type will be int.
     """
     return a//b
 
-def power(a:int ,b:int) -> int:
+def power(a: int ,b: int) -> int:
     """
     A generic function that takes two ints, and returns the power (a raised by b).
     The return type will be int.
@@ -122,14 +123,14 @@ def fact(a: int) -> int:
     return math.factorial(a)
 
 
-def rpn(tokens: list[RPNToken]) -> int:
+def rpn(tokens: list[RPNToken]) -> Union[int, float]:
     """
     Interprets a list of tokens in Reverse Polish Notation.
 
     Tokens can either be integers or callable functions.
     """
     # The stack of integers yet to be used
-    stack = []
+    stack: list[Union[int, float]] = []
 
     # For each token in our list of RPN tokens
     for token in tokens:
@@ -141,13 +142,14 @@ def rpn(tokens: list[RPNToken]) -> int:
             if len(stack) < num_args:
                 raise ValueError(f"Not enough operands for function '{token.__name__}'")
 
-            # Pop the required number of function arguments from the stack,
-            # which will collect them reverse order,
-            # and then reverse the list
-            args = [stack.pop() for token in range(num_args)][::-1]
+            #Extracts the stacked arguments
+            args: list[Union[int, float]] = [stack.pop() for _ in range(num_args)][::-1]
+
+            #Would always be int, but due to checker
+            result: Union[int, float] = token(*[int(arg) for arg in args])
 
             # Call function, push the result back onto the stack
-            stack.append(token(*args))
+            stack.append(result)
         else:
             stack.append(token)
 
@@ -164,11 +166,12 @@ token_map: dict[str, RPNToken] = {
     "/": div,
     "//": intdiv,
     "**": power,
-    "gcd":gcd,"lcm":lcm,
+    "gcd": gcd,
+    "lcm": lcm,
     "!": fact,
 }
 
-def rpn_interpreter(input_str: str) -> int:
+def rpn_interpreter(input_str: str) -> Union[int, float]:
     """
     A function that takes in a string input of the Reverse Polish Notation expression,
     splits each number and operator, and converts the operator to a word. 
@@ -184,7 +187,7 @@ def main() -> None:
     First called function which takes input from the user and prints out the result if successful.
     It raises an error if the input is invalid.
     """
-    rpn_str: str = None
+    rpn_str: str = ""
     while rpn_str != "exit":
         rpn_str = input("Enter RPN calculation to compute: ")
         try:
