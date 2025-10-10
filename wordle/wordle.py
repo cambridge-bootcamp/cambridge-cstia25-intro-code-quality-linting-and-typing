@@ -1,10 +1,11 @@
-# Wordle clone to add pytypes to
+''' Wordle clone to add pytypes to'''
 import random
 
-def select_word(word_list_path):
+
+def select_word(word_list_path : str) -> str:
     """Selects a random 5-letter word from a file."""
     try:
-        with open(word_list_path, 'r') as f:
+        with open(word_list_path, 'r', encoding="utf-8") as f:
             words = [line.strip().upper() for line in f if len(line.strip()) == 5]
             if not words:
                 print("Word list is empty or contains no 5-letter words.")
@@ -15,7 +16,7 @@ def select_word(word_list_path):
         return "PYTHON"
 
 
-def check_guess(guess, secret_word):
+def check_guess(guess : str, secret_word : str) -> list[tuple[str, str]]:
     """
     Compares the guess against the secret word and returns the result.
     """
@@ -26,8 +27,7 @@ def check_guess(guess, secret_word):
     secret_word_counts = {char: secret_word.count(char) for char in secret_word}
 
     # First pass: check for 'correct' letters
-    for i in range(len(guess)):
-        char = guess[i]
+    for i, char in enumerate(guess):
         if char == secret_word[i]:
             result.append((char, "correct"))
             secret_word_counts[char] -= 1
@@ -35,13 +35,13 @@ def check_guess(guess, secret_word):
             # Placeholder for the second pass
             result.append((char, "wrong")) # Default to 'wrong'
 
+
     # Second pass: check for 'misplaced' letters
-    for i in range(len(guess)):
+    for i, char in enumerate(guess):
         # Only check letters that aren't already correct
         if result[i][1] == "correct":
             continue
 
-        char = guess[i]
         if char in secret_word_counts and secret_word_counts[char] > 0:
             result[i] = (char, "misplaced")
             secret_word_counts[char] -= 1
@@ -49,7 +49,7 @@ def check_guess(guess, secret_word):
     return result
 
 
-def display_result(result):
+def display_result(result : list[tuple[str, str]]) -> None:
     """Displays the colored result of a guess."""
     # ANSI escape codes for colors
     colors = {
@@ -64,10 +64,10 @@ def display_result(result):
     print(output)
 
 
-def play_game():
+def play_game() -> None:
     """Main function to run the word puzzle game."""
     # Create a dummy word list for the example
-    with open("words.txt", "w") as f:
+    with open("words.txt", "w", encoding="utf-8") as f:
         f.write("HELLO\nABOUT\nTRACK\nSPLAT\nBRAIN\n\n\n")
 
     secret = select_word("words.txt")
